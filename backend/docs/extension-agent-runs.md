@@ -143,3 +143,12 @@ bytes append-only with SHA-256, approves exact versions, and serves preview and
 approved consumer reads from the same snapshot (16 KiB chunks). File versions are
 owner/workflow scoped; consumers cannot use an unapproved version. See the workflow
 extension README for limits and `captureArtifact` / `readArtifact` examples.
+
+## Checking a persisted admission
+
+A plugin can call `await runs.validate_run_identity(thread_id=..., run_id=..., idempotency_key=...)`
+to check an existing admission without starting or resuming a run. The Gateway rechecks
+current read permission, ownership, thread, trusted plugin origin and the scoped key.
+A terminal child is eligible. The caller still needs to check terminal status, result
+attribution and any external effects separately. If the host lacks this capability or
+the keyed record is unavailable, keep the attempt blocked.
